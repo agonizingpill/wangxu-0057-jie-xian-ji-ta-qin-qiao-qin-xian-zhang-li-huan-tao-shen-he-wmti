@@ -22,5 +22,6 @@ def infer(record,references):
         raise DomainError(409,"Workbench corpus is rank deficient")
     model.fit(features,targets)
     predicted=model.predict([point])[0]
+    digest_payload=[{key:row[key] for key in ("code",*INPUTS,*OUTPUTS)} | {"revision":row.get("revision",1)} for row in references]
     return {"tension":round(float(predicted[0]),4),"action":round(float(predicted[1]),4),
-            "training_rows":len(references),"latent_components":3},sha256(json.dumps(references,sort_keys=True).encode()).hexdigest()
+            "training_rows":len(references),"latent_components":3},sha256(json.dumps(digest_payload,sort_keys=True).encode()).hexdigest()

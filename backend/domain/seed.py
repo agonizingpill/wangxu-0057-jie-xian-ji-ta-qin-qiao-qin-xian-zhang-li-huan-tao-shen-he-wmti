@@ -20,4 +20,17 @@ def seed(conn):
             tension=173+8*gauge+55*alloy+.25*(scale-600)
             outcome=action+.039*gauge+.22*alloy+.002*(scale-600)
             points.append((f"BENCH-{i:02}","fixed",scale,gauge,alloy,action,tension,outcome))
-        cursor.executemany("INSERT INTO bench_histories VALUES(%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",points)
+        cursor.executemany(
+            "INSERT INTO bench_histories"
+            "(code,bridge_type,scale_mm,gauge_index,alloy_index,baseline_action,tension,action) "
+            "VALUES(%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+            points,
+        )
+        cursor.executemany(
+            "INSERT INTO bench_sample_revisions"
+            "(sample_code,revision,bridge_type,scale_mm,gauge_index,alloy_index,"
+            "baseline_action,tension,action,correction_id) "
+            "VALUES(%s,1,%s,%s,%s,%s,%s,%s,%s,NULL) "
+            "ON CONFLICT (sample_code,revision) DO NOTHING",
+            points,
+        )

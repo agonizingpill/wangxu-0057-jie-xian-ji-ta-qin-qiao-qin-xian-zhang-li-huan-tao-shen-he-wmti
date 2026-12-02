@@ -1,8 +1,9 @@
 """Open or close compatible string pack allocations."""
 from fastapi import APIRouter, Depends
+
 from core.access import allow
 from core.db import transaction
-from domain import orders
+from domain import orders, predictions
 
 router=APIRouter(prefix="/orders",tags=["String-change orders"])
 
@@ -17,6 +18,13 @@ def reserve(body:orders.Order,actor=Depends(allow("operator","admin"))):
 def detail(code:str,_actor=Depends(allow())):
     with transaction() as conn:
         return orders.get(conn,code)
+
+
+@router.get("/{code}/predictions")
+def order_predictions(code:str,_actor=Depends(allow())):
+    with transaction() as conn:
+        orders.get(conn,code)
+        return predictions.for_order(conn,code)
 
 
 @router.post("/{code}/abort")
